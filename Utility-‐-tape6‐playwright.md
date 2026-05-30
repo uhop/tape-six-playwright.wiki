@@ -1,6 +1,6 @@
 <!-- markdownlint-disable-next-line first-line-heading -->
 
-`tape6-playwright` runs test files in a headless browser via Playwright. Each test file gets its own browser context (a separate page and iframe, with isolated cookies and storage) inside headless Chromium.
+`tape6-playwright` runs test files in a headless browser via Playwright. Each test file gets its own browser context (a separate page and iframe, with isolated cookies and storage) in a headless engine — Chromium by default, or Firefox or WebKit via `--browser`.
 
 # Usage
 
@@ -18,12 +18,36 @@ and accepts the same arguments.
 
 `tape6-playwright` supports the same configuration as [tape6](https://github.com/uhop/tape-six/wiki/Utility-%E2%80%90-tape6).
 
-Additionally, it supports the following option:
+Additionally, it supports the following options:
 
 - `--start-server` &mdash; automatically starts `tape6-server` before running tests.
   - Without this flag, `tape6-server` must already be running.
   - The server URL defaults to `http://localhost:3000` and can be overridden with
     `--server-url URL` (`-u`), `TAPE6_SERVER_URL`, or `HOST` and `PORT` environment variables.
+- `--browser <chromium|firefox|webkit>` (`-b`) &mdash; the browser engine to run tests in
+  (default `chromium`; env `TAPE6_BROWSER`). See [Choosing a browser engine](#choosing-a-browser-engine).
+
+# Choosing a browser engine
+
+Tests run on Chromium by default. Pick another engine with `--browser` (`-b`) or the `TAPE6_BROWSER`
+environment variable — `chromium`, `firefox`, or `webkit`. The CLI flag overrides the environment
+variable, which overrides the default.
+
+```bash
+tape6-playwright --start-server --browser firefox --flags FO
+TAPE6_BROWSER=webkit tape6-playwright --start-server --flags FO
+```
+
+Only Chromium is fetched on install. Add the other engines on demand (a run that requests a missing
+or unrunnable engine fails with an installation hint rather than reporting a false pass):
+
+```bash
+npx playwright install firefox webkit   # or: npm run browser:all
+# on Linux you may also need: npx playwright install-deps
+```
+
+The per-context model, iframe injection, and the control channel are identical across all three
+engines — only the launched browser differs. `--no-sandbox` is applied to Chromium only.
 
 # Server
 
@@ -57,7 +81,7 @@ npm run test:deno
 
 ## Test environment
 
-Tests run in a real browser (headless Chromium) managed by [Playwright](https://www.npmjs.com/package/playwright).
+Tests run in a real browser (Chromium, Firefox, or WebKit) managed by [Playwright](https://www.npmjs.com/package/playwright).
 Each test file gets its own browser context (page + iframe, with isolated cookies and storage) and full DOM
 and Web API access. For `.js`/`.mjs` files, an importmap is injected from the server. For `.html` files, the
 file is loaded directly as the iframe source.
