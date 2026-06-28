@@ -46,6 +46,27 @@ npx playwright install firefox webkit   # or: npm run browser:all
 # on Linux you may also need: npx playwright install-deps
 ```
 
+On Linux, `install-deps` needs root. WebKit pulls in the most system libraries; on **Ubuntu 26.04**
+they are `libevent-2.1-7t64`, `libavif16`, and `libmanette-0.2-0`:
+
+```bash
+sudo npx playwright install-deps webkit
+# or install them directly:
+sudo apt install libevent-2.1-7t64 libavif16 libmanette-0.2-0
+```
+
+Playwright 1.61+ ships native per-distro browser builds (including Ubuntu 26.04), so all three
+engines — WebKit included — download and run natively; no Docker is required.
+
+If you are on a distro so new that Playwright does not yet recognize it, the install may fail with
+`Playwright does not support <engine> on <distro>` — and a failed install first deletes any existing
+browser builds. Until Playwright adds native support, force a known-good platform string to get past
+it (the browser binaries themselves are distro-agnostic):
+
+```bash
+PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 npm ci   # or: npx playwright install firefox webkit
+```
+
 The per-context model, iframe injection, and the control channel are identical across all three
 engines — only the launched browser differs. `--no-sandbox` is applied to Chromium only.
 
