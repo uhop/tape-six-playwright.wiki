@@ -100,7 +100,7 @@
       "title": "Usage",
       "heading": "Configuring tape6-playwright",
       "anchor": "configuring-tape6-playwright",
-      "text": "tape6-playwright supports the same configuration as tape6. Additionally, it supports the following options: --start-server — automatically starts tape6-server before running tests. Without this flag, tape6-server must already be running. The server URL defaults to http://localhost:3000 and can be overridden with --server-url URL (-u), TAPE6SERVERURL, or HOST and PORT environment variables. --browser (-b) — the browser engine to run tests in (default chromium; env TAPE6BROWSER). See Choosing a browser engine. --h2 — HTTP/2 mode (env TAPE6PROTOCOL=h2). See HTTP/2."
+      "text": "tape6-playwright supports the same configuration as tape6. Additionally, it supports the following options: --start-server — automatically starts tape6-server before running tests. Without this flag, tape6-server must already be running. The server URL defaults to http://localhost:3000 and can be overridden with --server-url URL (-u), TAPE6SERVERURL, or HOST and PORT environment variables. --browser (-b) — the browser engine to run tests in (default chromium; env TAPE6BROWSER). See Choosing a browser engine. --browsers — fan out over several engines in one invocation (env TAPE6BROWSERS; overrides --browser). See Choosing a browser engine. --h2 — HTTP/2 mode (env TAPE6PROTOCOL=h2). See HTTP/2."
     },
     {
       "id": 12,
@@ -114,12 +114,20 @@
       "id": 13,
       "page": "Utility-‐-tape6‐playwright",
       "title": "Usage",
+      "heading": "Running several engines at once",
+      "anchor": "running-several-engines-at-once",
+      "text": "--browsers (comma-separated engine names, or all; env TAPE6BROWSERS; overrides --browser) fans the suite out over several engines in one invocation. Each engine runs the full suite sequentially and prints its own summary; a final line gives the per-engine verdict, and the run exits non-zero if any engine fails. An engine that fails to launch records FAIL and the remaining engines still run. tape6-playwright --start-server --browsers all --flags FO tape6-playwright --start-server --browsers chromium,webkit --flags FO Browser: chromium ♥️ tests: 10, asserts: 24, passed: 24, ... Browser: webkit ♥️ tests: 10, asserts: 24, passed: 24, ... Browsers: chromium PASS, webkit PASS This is the cheap way to catch cross-engine web-platform gaps — an engine missing a spec method (a Web Streams member, say) passes everywhere else and fails only there, which single-engine testing never surfaces."
+    },
+    {
+      "id": 14,
+      "page": "Utility-‐-tape6‐playwright",
+      "title": "Usage",
       "heading": "Server",
       "anchor": "server",
       "text": "tape6-playwright requires tape6-server (from tape-six) to serve test files to the browser. If the server is not reachable, the runner prints instructions on how to start it."
     },
     {
-      "id": 14,
+      "id": 15,
       "page": "Utility-‐-tape6‐playwright",
       "title": "Usage",
       "heading": "HTTP/2",
@@ -127,7 +135,7 @@
       "text": "tape6-server (tape-six 1.12+) can serve HTTPS with HTTP/2 (HTTP/1.1 is still accepted via ALPN). Opt in with --h2, TAPE6PROTOCOL=h2, or the sticky tape6.server.protocol configuration — the runner mirrors the server's flag > env > config resolution: tape6-playwright --h2 --start-server --flags FO tape6-playwright -u https://localhost:3000 --flags FO # external h2 server --h2 implies an https: server URL and is passed through to a self-launched server. Certificates are handled automatically: browser contexts run with ignoreHTTPSErrors, and the runner's own control requests trust TAPE6CERT when set (e.g. an mkcert certificate), else the server's cached auto-generated certificate (nodemodules/.cache/tape6/), else fall back to relaxed verification scoped to those requests only — never process-wide. HTTP/1.1 remains the default: h2 means TLS, and a self-signed certificate blocks service-worker registration even after an interstitial click-through. Opt in per suite for features that require h2 — e.g. fetch() request-body streaming (duplex: 'half'), which Chromium supports over h2/h3 only. The h2 server mode is Node-only; under Bun or Deno the runner starts the server child with node from PATH."
     },
     {
-      "id": 15,
+      "id": 16,
       "page": "Utility-‐-tape6‐playwright",
       "title": "Usage",
       "heading": "Implementation details",
@@ -135,7 +143,7 @@
       "text": "tape6-playwright is the main entry point. It detects the runtime and delegates to tape6-playwright-node internally. If needed, tape6-playwright-node can be invoked directly to run on Node without the dispatcher. For Bun or Deno, use --self to get the script path: { \"scripts\": { \"test\": \"tape6-playwright --start-server --flags FO\", \"test:bun\": \"bun run tape6-playwright --self --start-server --flags FO\", \"test:deno\": \"deno run -A tape6-playwright --self --start-server --flags FO\" } } Then test in different environments: npm test npm run test:bun npm run test:deno"
     },
     {
-      "id": 16,
+      "id": 17,
       "page": "Utility-‐-tape6‐playwright",
       "title": "Usage",
       "heading": "Test environment",
@@ -143,7 +151,7 @@
       "text": "Tests run in a real browser (Chromium, Firefox, or WebKit) managed by Playwright. Each test file gets its own browser context (page + iframe, with isolated cookies and storage) and full DOM and Web API access. For .js/.mjs files, an importmap is injected from the server. For .html files, the file is loaded directly as the iframe source."
     },
     {
-      "id": 17,
+      "id": 18,
       "page": "Utility-‐-tape6‐playwright",
       "title": "Usage",
       "heading": "Stopping in-flight tests (control channel)",

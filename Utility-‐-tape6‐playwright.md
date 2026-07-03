@@ -26,6 +26,8 @@ Additionally, it supports the following options:
     `--server-url URL` (`-u`), `TAPE6_SERVER_URL`, or `HOST` and `PORT` environment variables.
 - `--browser <chromium|firefox|webkit>` (`-b`) &mdash; the browser engine to run tests in
   (default `chromium`; env `TAPE6_BROWSER`). See [Choosing a browser engine](#choosing-a-browser-engine).
+- `--browsers <list|all>` &mdash; fan out over several engines in one invocation
+  (env `TAPE6_BROWSERS`; overrides `--browser`). See [Choosing a browser engine](#choosing-a-browser-engine).
 - `--h2` &mdash; HTTP/2 mode (env `TAPE6_PROTOCOL=h2`). See [HTTP/2](#http2).
 
 # Choosing a browser engine
@@ -70,6 +72,32 @@ PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 npm ci   # or: npx playwright 
 
 The per-context model, iframe injection, and the control channel are identical across all three
 engines — only the launched browser differs. `--no-sandbox` is applied to Chromium only.
+
+## Running several engines at once
+
+`--browsers` (comma-separated engine names, or `all`; env `TAPE6_BROWSERS`; overrides `--browser`)
+fans the suite out over several engines in one invocation. Each engine runs the full suite
+sequentially and prints its own summary; a final line gives the per-engine verdict, and the run
+exits non-zero if any engine fails. An engine that fails to launch records FAIL and the remaining
+engines still run.
+
+```bash
+tape6-playwright --start-server --browsers all --flags FO
+tape6-playwright --start-server --browsers chromium,webkit --flags FO
+```
+
+```
+Browser: chromium
+  ♥️   tests: 10, asserts: 24, passed: 24, ...
+Browser: webkit
+  ♥️   tests: 10, asserts: 24, passed: 24, ...
+
+Browsers: chromium PASS, webkit PASS
+```
+
+This is the cheap way to catch cross-engine web-platform gaps — an engine missing a spec method
+(a Web Streams member, say) passes everywhere else and fails only there, which single-engine
+testing never surfaces.
 
 # Server
 
