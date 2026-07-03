@@ -26,6 +26,7 @@ Additionally, it supports the following options:
     `--server-url URL` (`-u`), `TAPE6_SERVER_URL`, or `HOST` and `PORT` environment variables.
 - `--browser <chromium|firefox|webkit>` (`-b`) &mdash; the browser engine to run tests in
   (default `chromium`; env `TAPE6_BROWSER`). See [Choosing a browser engine](#choosing-a-browser-engine).
+- `--h2` &mdash; HTTP/2 mode (env `TAPE6_PROTOCOL=h2`). See [HTTP/2](#http2).
 
 # Choosing a browser engine
 
@@ -74,6 +75,29 @@ engines — only the launched browser differs. `--no-sandbox` is applied to Chro
 
 `tape6-playwright` requires `tape6-server` (from `tape-six`) to serve test files to the browser.
 If the server is not reachable, the runner prints instructions on how to start it.
+
+# HTTP/2
+
+`tape6-server` (tape-six 1.12+) can serve HTTPS with HTTP/2 (HTTP/1.1 is still accepted via ALPN).
+Opt in with `--h2`, `TAPE6_PROTOCOL=h2`, or the sticky `tape6.server.protocol` configuration —
+the runner mirrors the server's flag > env > config resolution:
+
+```bash
+tape6-playwright --h2 --start-server --flags FO
+tape6-playwright -u https://localhost:3000 --flags FO   # external h2 server
+```
+
+`--h2` implies an `https:` server URL and is passed through to a self-launched server. Certificates
+are handled automatically: browser contexts run with `ignoreHTTPSErrors`, and the runner's own
+control requests trust `TAPE6_CERT` when set (e.g. an mkcert certificate), else the server's cached
+auto-generated certificate (`node_modules/.cache/tape6/`), else fall back to relaxed verification
+scoped to those requests only — never process-wide.
+
+HTTP/1.1 remains the default: h2 means TLS, and a self-signed certificate blocks service-worker
+registration even after an interstitial click-through. Opt in per suite for features that require
+h2 — e.g. `fetch()` request-body streaming (`duplex: 'half'`), which Chromium supports over h2/h3
+only. The h2 server mode is Node-only; under Bun or Deno the runner starts the server child with
+`node` from `PATH`.
 
 # Implementation details
 
